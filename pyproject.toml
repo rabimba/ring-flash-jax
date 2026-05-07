@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ring-flash-jax"
+version = "0.1.0"
+description = "Load-balanced ring attention with flash-style fused blocks, in JAX."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Rabimba Karanjai" },
+]
+keywords = [
+    "jax",
+    "attention",
+    "ring-attention",
+    "flash-attention",
+    "pallas",
+    "tpu",
+    "long-context",
+    "transformer",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core dependency. Install jax[tpu] / jax[cuda] separately for accelerator support;
+# we don't pin those here because the right extra depends on the user's hardware.
+dependencies = [
+    "jax>=0.4.30",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-xdist>=3.0",
+]
+# Convenience extras — users on a specific platform can do `pip install ring-flash-jax[tpu]`.
+tpu = [
+    "jax[tpu]>=0.4.30",
+]
+cuda = [
+    "jax[cuda12]>=0.4.30",
+]
+
+[project.urls]
+Homepage = "https://github.com/rabimba/ring-flash-jax"
+Repository = "https://github.com/rabimba/ring-flash-jax"
+Issues = "https://github.com/rabimba/ring-flash-jax/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ring_flash_jax"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+# CPU testing requires 8 logical XLA devices for the shard_map mesh.
+# Tests set XLA_FLAGS themselves; this is a fallback.
+addopts = "-v"
